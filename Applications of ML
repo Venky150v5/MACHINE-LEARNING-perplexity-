@@ -1,0 +1,63 @@
+# Real-world applications of machine learning
+
+Machine learning runs behind many products you already use, including recommendations, fraud alerts, maps, spam filters and medical imaging tools. The sections below group them by industry and map each to the learning type from the last lesson.
+
+## Applications by industry
+
+| Industry | What ML does | Learning type |
+|---|---|---|
+| Banking and finance | Models learn to recognize suspicious online transactions and atypical activity that needs investigation  [ibm](https://www.ibm.com/think/topics/machine-learning-use-cases). Banks also use ML to help with anti-money laundering  [ibm](https://www.ibm.com/think/topics/machine-learning-types). | Supervised (classification), or unsupervised for anomaly detection |
+| Retail and e-commerce | Recommendation engines suggest products from a user's taste, browsing and shopping cart history  [ibm](https://www.ibm.com/think/topics/machine-learning-use-cases). Retailers also use ML to optimize inventories  [sas](https://www.sas.com/en_in/insights/analytics/machine-learning.html). | Mostly unsupervised and supervised |
+| Healthcare | ML helps analyze patient records, assist diagnosis and recommend personalized treatments  [sas](https://www.sas.com/en_in/insights/analytics/machine-learning.html). It has also helped doctors identify tumours in X-rays  [developers.google](https://developers.google.com/machine-learning/intro-to-ml/what-is-ml). | Supervised (image classification) |
+| Transport and maps | Google Maps uses ML to check traffic conditions, pick the fastest route and estimate arrival times  [ibm](https://www.ibm.com/think/topics/machine-learning-use-cases). Self-driving cars use ML to detect objects on the road, read signs and plan movements  [azure.microsoft](https://azure.microsoft.com/en-in/resources/cloud-computing-dictionary/artificial-intelligence-vs-machine-learning/). | Supervised, plus reinforcement for planning |
+| Email and security | Email providers use ML to filter out spam  [developers.google](https://developers.google.com/machine-learning/intro-to-ml/what-is-ml). Security systems analyze millions of transactions in real time and flag unusual spending behavior  [sap](https://www.sap.com/resources/what-is-machine-learning). | Supervised |
+| Media and entertainment | Netflix's recommendation engine is based on the unsupervised discovery of common viewing patterns across users  [azure.microsoft](https://azure.microsoft.com/en-in/resources/cloud-computing-dictionary/artificial-intelligence-vs-machine-learning/). | Unsupervised |
+| Robotics and logistics | Reinforcement learning is widely used in robotics and in optimizing logistics  [sap](https://www.sap.com/resources/what-is-machine-learning). | Reinforcement |
+
+Other common examples are speech recognition, image classification, customer churn prediction and customer segmentation. [thoughtworks](https://www.thoughtworks.com/en-in/insights/decoder/m/machine-learning)
+
+## How one application works: fraud detection
+
+Fraud detection shows the full path from problem to model:
+
+1. **Data:** past transactions, each with features such as amount, time, location and merchant type, and a label saying fraud or not fraud.
+2. **Task:** supervised classification, with two classes.
+3. **Training:** the model learns which feature combinations were fraudulent in the past.
+4. **Prediction:** for each new transaction, the model outputs a fraud probability, and a high score triggers a block or an alert.
+
+A beginner-level sketch:
+
+```python
+from sklearn.ensemble import RandomForestClassifier
+
+# [amount, hour_of_day, is_foreign_country]
+X = [[20, 14, 0], [35, 10, 0], [15, 18, 0], [40, 12, 0],
+     [900, 3, 1], [1200, 2, 1], [750, 4, 1], [20, 15, 0]]
+y = [0, 0, 0, 0, 1, 1, 1, 0]      # 1 = fraud
+
+model = RandomForestClassifier(random_state=0)
+model.fit(X, y)
+
+print(model.predict_proba([[1000, 3, 1]]))   # [P(not fraud), P(fraud)]
+print(model.predict([[25, 13, 0]]))          # likely 0
+```
+
+This toy data is far too small for real use. A real system trains on millions of transactions.
+
+## Developer view
+
+Real projects differ from the toy examples in a few ways:
+
+- **Imbalanced data.** Fraud is rare, so a model that always predicts "not fraud" can look 99% accurate and still be useless. You will learn better metrics (precision, recall, F1) in the evaluation lesson.
+- **The model is a small part of the system.** Most of the work goes into data pipelines, feature engineering, deployment and monitoring.
+- **Data drifts.** Fraudsters change tactics and viewing habits change, so models must be retrained and monitored.
+- **Errors have different costs.** Missing a fraud costs money. Blocking a real customer costs trust. You tune the decision threshold to balance them.
+- **Match the problem to the type.** Labeled history points to supervised learning. Exploration and grouping point to unsupervised learning. Sequential decisions point to reinforcement learning.
+
+## Practice
+
+1. For each, name the learning type and the task (regression, classification, clustering or decision-making): (a) predicting delivery time, (b) grouping shoppers by buying habits, (c) detecting cancer in scans, (d) a warehouse robot learning efficient routes.
+2. Choose an app you use daily and describe its data, its label (if any) and what it predicts.
+3. In the fraud code, add a few more rows and test whether `predict` still gives sensible answers.
+
+Next I suggest **Python tools: NumPy, pandas, matplotlib**. Send that topic or any other.
