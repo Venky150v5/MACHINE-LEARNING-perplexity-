@@ -1,0 +1,135 @@
+# Types of machine learning
+
+The three main types differ in what feedback the model gets while learning. Supervised learning gets the correct answers, unsupervised learning gets no answers, and reinforcement learning gets rewards for its actions. I've attached two diagrams: the first compares labeled data with unlabeled data and shows K-Means grouping it, and the second shows the reinforcement learning loop. [nvidia](https://www.nvidia.com/en-us/glossary/reinforcement-learning/)
+
+## 1. Supervised learning
+
+**Idea:** a teacher gives the model questions and answers. The model learns to map input to output, then predicts answers for new inputs. [nvidia](https://www.nvidia.com/en-us/glossary/reinforcement-learning/)
+
+Supervised learning has two kinds of task:
+
+- **Regression** predicts a number, such as a house price or tomorrow's temperature.
+- **Classification** predicts a category, such as spam or not spam.
+
+Typical algorithms are linear and logistic regression, decision trees, random forests, support vector machines, gradient boosting and neural networks. [ibm](https://www.ibm.com/think/topics/machine-learning-types)
+
+Beginner code for classification: will a student pass, given study hours?
+
+```python
+from sklearn.linear_model import LogisticRegression
+
+hours  = [ [nvidia](https://www.nvidia.com/en-us/glossary/reinforcement-learning/),  [ibm](https://www.ibm.com/think/topics/machine-learning-types),  [notes.kodekloud](https://notes.kodekloud.com/docs/AWS-Certified-AI-Practitioner/Fundamentals-of-AI-and-ML/Supervised-Unsupervised-and-Reinforcement-Learning/page),  [developers.google](https://developers.google.com/machine-learning/intro-to-ml/what-is-ml),  [geeksforgeeks](https://www.geeksforgeeks.org/machine-learning/supervised-vs-reinforcement-vs-unsupervised/),  [sap](https://www.sap.com/resources/what-is-machine-learning)]   # input (X)
+passed = [0,   0,   0,   1,   1,   1]     # answer (y): 0 = fail, 1 = pass
+
+model = LogisticRegression()
+model.fit(hours, passed)                  # learn from labeled examples
+
+print(model.predict([[2.5],  [geeksforgeeks](https://www.geeksforgeeks.org/machine-learning/supervised-vs-reinforcement-vs-unsupervised/)]))        # predicted classes
+print(model.predict_proba([[3.5]]))       # probability of [fail, pass]
+```
+
+The `passed` list is the label. Because every example has an answer, this is supervised learning.
+
+## 2. Unsupervised learning
+
+**Idea:** there are no answers. The model looks at the data and finds structure on its own, such as groups or hidden patterns. Common tasks are clustering similar items and reducing the number of dimensions in the data. Typical algorithms are K-Means, PCA and autoencoders. [nvidia](https://www.nvidia.com/en-us/glossary/reinforcement-learning/)
+
+Beginner code: group customers by age and yearly spending, with no labels.
+
+```python
+from sklearn.cluster import KMeans
+
+# [age, yearly spending in thousands]
+customers = [[22, 5], [25, 6], [24, 4],
+             [45, 30], [48, 28], [50, 32],
+             [30, 15], [32, 14], [29, 16]]
+
+kmeans = KMeans(n_clusters=3, n_init=10, random_state=0)
+kmeans.fit(customers)                     # note: no y here
+
+print(kmeans.labels_)                     # group number for each customer
+print(kmeans.predict([[23, 5]]))          # which group does a new customer join?
+```
+
+`fit` receives only X. The model decides the groups, but you decide how many groups to ask for and what each group means. In the first diagram, the right panel shows K-Means finding three groups, with red X marks for the group centers.
+
+## 3. Reinforcement learning
+
+**Idea:** an agent learns by trial and error. It observes the state, takes an action by following a policy, and the environment returns a new state and a reward. There are no labeled examples of correct behavior. The goal is to maximize the total reward over time, called the return. [nvidia](https://www.nvidia.com/en-us/glossary/reinforcement-learning/)
+
+Vocabulary you need:
+
+- **Agent:** the learner, such as a robot or a game player.
+- **Environment:** the world it acts in.
+- **State:** what the agent currently observes.
+- **Action:** what it can do.
+- **Reward:** a score for how good the result was.
+- **Policy:** the agent's strategy for choosing actions.
+
+The agent must also balance exploiting actions it knows pay off with exploring new ones. [developers.google](https://developers.google.com/machine-learning/intro-to-ml/what-is-ml)
+
+Beginner code: an agent in a corridor of 5 cells learns to walk right to the goal in cell 4 (Q-learning, a classic RL algorithm).
+
+```python
+import random
+
+n_states = 5                      # cells 0..4, goal is cell 4
+actions = [0, 1]                  # 0 = left, 1 = right
+Q = [[0.0, 0.0] for _ in range(n_states)]   # Q-table: value of each action in each cell
+
+lr, gamma, epsilon = 0.5, 0.9, 0.2
+
+for episode in range(200):
+    state = 0
+    while state != 4:
+        # explore sometimes, otherwise use best known action
+        if random.random() < epsilon:
+            action = random.choice(actions)
+        else:
+            action = Q[state].index(max(Q[state]))
+
+        next_state = max(0, state - 1) if action == 0 else state + 1
+        reward = 1 if next_state == 4 else 0
+
+        # Q-learning update
+        Q[state][action] += lr * (reward + gamma * max(Q[next_state]) - Q[state][action])
+        state = next_state
+
+for s in range(4):
+    print("Cell", s, "best action:", "right" if Q[s] [nvidia](https://www.nvidia.com/en-us/glossary/reinforcement-learning/) > Q[s][0] else "left")
+```
+
+After training, every cell should prefer "right". Nobody told the agent that right is correct. It found out because that path ends in a reward.
+
+## Quick comparison
+
+| | Supervised | Unsupervised | Reinforcement |
+|---|---|---|---|
+| Data | Labeled | Unlabeled | Interaction with an environment |
+| Feedback | Correct answers | None | Rewards and penalties |
+| Goal | Predict outputs for new inputs | Find patterns or groups | Learn the best sequence of actions |
+| Example | Spam filter | Customer segments | Game-playing agent, robot |
+
+The table follows the aspects NVIDIA's glossary compares. [nvidia](https://www.nvidia.com/en-us/glossary/reinforcement-learning/)
+
+## Developer view: choosing the type
+
+Ask these questions in order:
+
+1. **Do you have labeled historical data?** If yes, use supervised learning. This covers most business problems, such as churn, fraud, price prediction and image classification.
+2. **Do you only have raw data and want to explore it?** Use unsupervised learning for segmentation, anomaly detection and compression.
+3. **Does the system make a sequence of decisions and affect its own future data?** Use reinforcement learning, as in robotics, games and control systems.
+
+Practical notes:
+
+- **Labels cost money.** Humans have to label data, so teams often have much more unlabeled data than labeled data. Two hybrid approaches handle this. Semi-supervised learning uses a small labeled set plus a large unlabeled set. Self-supervised learning builds its training signal from the data itself, without human labels. [sap](https://www.sap.com/resources/what-is-machine-learning)
+- **Unsupervised results need judgment.** There is no correct answer to score against, so you check whether the clusters are useful. Does each group behave differently in a way the business can act on?
+- **RL is the hardest to run.** It needs an environment or simulator, a carefully designed reward and many trials. Start with supervised learning unless your problem truly needs sequential decisions.
+
+## Practice
+
+1. Label each as supervised, unsupervised or reinforcement, and say whether it is regression or classification where that applies: (a) predicting a student's marks, (b) grouping songs by similarity, (c) a robot learning to balance, (d) detecting fraudulent transactions from past labeled cases.
+2. In the K-Means code, change `n_clusters` to 2 and then 4. How do the groups change?
+3. In the Q-learning code, set `epsilon` to 0. Why might learning get stuck or become slower?
+
+Send your answers or the next topic. I suggest **Python tools: NumPy, pandas, matplotlib** next, because the later lessons depend on them.
