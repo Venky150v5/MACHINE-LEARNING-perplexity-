@@ -1,0 +1,242 @@
+
+# What is machine learning?
+
+Machine learning (ML) is a way to train software, called a model, to make predictions or generate content from data instead of from hand-written rules  [developers.google](https://developers.google.com/machine-learning/intro-to-ml/what-is-ml). Systems learn and improve from data without being explicitly reprogrammed for each case  [ibm](https://www.ibm.com/think/topics/machine-learning-types).
+
+## Intuition
+
+Take spam detection. With traditional programming you write rules like "if the email contains 'lottery', mark it as spam". Spammers change their wording and your rules break.
+
+With ML you give the computer thousands of emails already labeled spam or not spam. It finds the patterns itself.
+
+- **Traditional programming**: rules + data → answers
+- **Machine learning**: data + answers → rules (the model)
+
+## The three main types
+
+| Type | Data | Goal | Example |
+|---|---|---|---|
+| Supervised | Labeled (input and correct output) | Predict a known outcome | House price, spam or not spam |
+| Unsupervised | Unlabeled | Find hidden structure | Grouping customers into segments |
+| Reinforcement | Rewards and penalties from an environment | Learn a policy that maximizes reward | Game-playing agents, robots |
+
+Supervised problems split into regression (predicting a number) and classification (predicting a category). Unsupervised learning is commonly done with clustering  [developers.google](https://developers.google.com/machine-learning/intro-to-ml/what-is-ml). Reinforcement learning means an agent takes actions, gets rewarded or penalized, and over repetitions learns the best strategy  [ibm](https://www.ibm.com/think/topics/machine-learning-types).
+
+## The training loop
+
+Almost every ML system follows the same loop. You get data, define a model, define a loss function, measure the loss against the ideal values, compute gradients, and use an optimizer to adjust the parameters  [tensorflow.google](https://tensorflow.google.cn/guide/basic_training_loops). Training methods mostly revolve around minimizing a loss function, which measures the gap between the model's outputs and the real values  [ibm](https://www.ibm.com/think/topics/machine-learning-pipeline).
+
+
+
+The parts of the loop:
+
+- **Model f(x; θ)**: a function with adjustable numbers θ (parameters or weights).
+- **Loss L**: one number saying how wrong the predictions are. A common choice is mean squared error:
+
+\[ L = \frac{1}{n}\sum_{i=1}^{n}(\hat y_i - y_i)^2 \]
+
+- **Optimizer**: changes θ to reduce the loss. Gradient descent is the basic one:
+
+\[ \theta \leftarrow \theta - \eta \,\frac{\partial L}{\partial \theta} \]
+
+Here η is the learning rate, the size of each step.
+
+## Worked example in code
+
+Goal: learn a line \( \hat y = wx + b \) from noisy data. The true relationship I generated is \( y = 3x + 5 \) plus noise. Here is the code, using only NumPy:
+
+```python
+import numpy as np
+
+rng = np.random.default_rng(0)
+x = rng.uniform(0, 10, 50)
+y = 3 * x + 5 + rng.normal(0, 3, 50)   # data with noise
+
+w, b = 0.0, 0.0      # start knowing nothing
+lr = 0.01            # learning rate
+history = []
+
+for step in range(500):
+    pred = w * x + b                  # 1. predict
+    err = pred - y
+    loss = (err ** 2).mean()          # 2. measure loss (MSE)
+    history.append(loss)
+
+    dw = 2 * (err * x).mean()         # 3. gradients
+    db = 2 * err.mean()
+
+    w -= lr * dw                      # 4. update parameters
+    b -= lr * db
+
+print(w, b)
+```
+
+I ran this. The model started with a loss of about 530.6 and ended at about 9.0. It learned w ≈ 3.21 and b ≈ 3.90, which is close to the true 3 and 5. The gap comes from the noise and from stopping after 500 steps.
+
+
+
+## The same thing in scikit-learn
+
+```python
+from sklearn.linear_model import LinearRegression
+
+model = LinearRegression()
+model.fit(x.reshape(-1, 1), y)       # training
+print(model.coef_, model.intercept_)
+print(model.predict([[7.0]]))        # prediction on new data
+```
+
+`fit` runs the same idea with a closed-form solution instead of a loop. Learn the loop first, because neural networks use it directly.
+
+## Developer view
+
+- **Split your data.** Use training, validation and test sets  [rcac.purdue](https://www.rcac.purdue.edu/files/training/Machine%20Learning%20Overview.pdf). A model can score perfectly on data it has seen and still fail on new data. This is called overfitting, and we'll cover it in depth later.
+- **Pipeline stages.** A real project is more than a model. It covers data collection, preparation, choosing hyperparameters, training, loss calculation and parameter optimization  [ibm](https://www.ibm.com/think/topics/model-training).
+- **Parameters vs hyperparameters.** The model learns parameters (w, b). You set hyperparameters (learning rate, number of steps).
+- **Debugging.** If the loss doesn't fall, the learning rate is usually the culprit. Too large and the loss explodes. Too small and it barely moves.
+
+## Practice
+
+1. Change `lr` to 0.1 and then 0.0001. What happens to the loss curve, and why?
+2. Add a third noisy feature to the data. How would you change the code?
+3. Classify each as supervised, unsupervised or reinforcement: (a) predicting tomorrow's temperature, (b) grouping news articles by topic, (c) training a robot to walk.
+
+Reply with your answers, or tell me the next concept. I suggest "Python tools: NumPy, pandas, matplotlib" or "Linear regression and gradient descent" in depth.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+# What is machine learning? Beginner version
+
+Here is the same lesson with simpler code and a developer view that fits this topic. We'll build one tiny model and read it line by line.
+
+## The idea in one example
+
+Say you know how many hours students studied and the marks they got. You want to predict the marks for a new student. You don't write a formula. You give the computer examples, and it finds the pattern.
+
+## Step 1: Your first ML program
+
+Install the library once: `pip install scikit-learn`.
+
+```python
+from sklearn.linear_model import LinearRegression
+
+# Input: hours studied (must be a list of lists)
+hours = [ [ibm](https://www.ibm.com/think/topics/machine-learning-types),  [developers.google](https://developers.google.com/machine-learning/intro-to-ml/what-is-ml),  [sap](https://www.sap.com/resources/what-is-machine-learning),  [datacamp](https://www.datacamp.com/blog/what-is-machine-learning),  [azure.microsoft](https://azure.microsoft.com/en-in/resources/cloud-computing-dictionary/what-are-machine-learning-algorithms)]
+
+# Output: marks scored (the "answers")
+marks = [35, 45, 55, 65, 75]
+
+model = LinearRegression()   # create an empty model
+model.fit(hours, marks)      # TRAIN: learn from the examples
+
+print(model.predict([ [ibm](https://www.ibm.com/think/topics/model-training)]))  # PREDICT for 6 hours -> about 85
+```
+
+What each part does:
+
+- `hours` is the **input** (called X or features).
+- `marks` is the **answer** (called y or label).
+- `LinearRegression()` creates a model that doesn't know anything yet.
+- `fit(...)` is the learning step. The model studies the examples.
+- `predict(...)` uses what it learned on new data.
+
+The data follows the pattern marks = 10 × hours + 25. You never wrote that formula. The model found it.
+
+## Step 2: See what the model learned
+
+```python
+print(model.coef_)       # [10.]  -> each extra hour adds 10 marks
+print(model.intercept_)  # 25.0   -> marks with 0 hours
+```
+
+These two numbers are the "knowledge" of the model. Learning means finding the best values for them.
+
+## Step 3: Learn how it learns
+
+This is the same idea written from scratch with plain Python. It's slow but easy to follow.
+
+```python
+hours = [1, 2, 3, 4, 5]
+marks = [35, 45, 55, 65, 75]
+
+w = 0.0   # slope (starts as a guess)
+b = 0.0   # intercept (starts as a guess)
+lr = 0.01 # learning rate: how big each correction is
+
+for step in range(2000):
+    for x, y in zip(hours, marks):
+        prediction = w * x + b
+        error = prediction - y      # how wrong are we?
+        w = w - lr * error * x      # nudge w to reduce the error
+        b = b - lr * error          # nudge b to reduce the error
+
+print(w, b)   # close to 10 and 25
+```
+
+The loop does four things:
+
+1. Make a guess.
+2. Measure how wrong it is (the error).
+3. Adjust the numbers a little in the direction that reduces the error.
+4. Repeat many times.
+
+That is the core of machine learning. Even large neural networks do this, only with millions of numbers.
+
+## Developer view for this topic
+
+At this stage, think of ML as a new way to build a function.
+
+- **Normal code:** you write the function `marks(hours)` yourself.
+- **ML code:** you give examples, and the library builds the function.
+
+Every ML project uses the same five-step workflow, and you will repeat it for every algorithm:
+
+1. **Collect data.** Get inputs (X) and answers (y).
+2. **Clean data.** Fix missing values and wrong entries.
+3. **Split data.** Keep about 80% for training and 20% for testing.
+4. **Train.** Call `model.fit(X_train, y_train)`.
+5. **Test.** Call `model.predict(X_test)` and compare it with the real answers.
+
+Here is that workflow in code:
+
+```python
+from sklearn.model_selection import train_test_split
+from sklearn.linear_model import LinearRegression
+
+X = [ [ibm](https://www.ibm.com/think/topics/machine-learning-types),  [developers.google](https://developers.google.com/machine-learning/intro-to-ml/what-is-ml),  [sap](https://www.sap.com/resources/what-is-machine-learning),  [datacamp](https://www.datacamp.com/blog/what-is-machine-learning),  [azure.microsoft](https://azure.microsoft.com/en-in/resources/cloud-computing-dictionary/what-are-machine-learning-algorithms),  [ibm](https://www.ibm.com/think/topics/model-training),  [cvw.cac.cornell](https://cvw.cac.cornell.edu/AI-overview/machine-learning/ml-concepts),  [ischool.syracuse](https://ischool.syracuse.edu/machine-learning-techniques/),  [ibm](https://www.ibm.com/think/topics/machine-learning-pipeline),  [tensorflow.google](https://tensorflow.google.cn/guide/basic_training_loops)]
+y = [36, 44, 56, 64, 76, 84, 96, 104, 116, 124]
+
+X_train, X_test, y_train, y_test = train_test_split(
+    X, y, test_size=0.2, random_state=42)
+
+model = LinearRegression()
+model.fit(X_train, y_train)
+
+print("Score on unseen data:", model.score(X_test, y_test))
+```
+
+Beginner mistakes to avoid:
+
+- **Testing on the training data.** The model has already seen those answers, so the score looks better than it really is. Always keep some data unseen.
+- **Wrong input shape.** `fit` needs X as 2D, like `[ [ibm](https://www.ibm.com/think/topics/machine-learning-types), [developers.google](https://developers.google.com/machine-learning/intro-to-ml/what-is-ml)]`, and not `[1,2]`. This causes the most common beginner error.
+- **Expecting magic.** The model is only as good as your data. Bad data gives bad predictions.
+- **Not understanding the data first.** Print it and plot it before training anything.
+
+## Practice
+
+1. Change `marks` so it is no longer a perfect line, for example `[30, 50, 52, 70, 71]`. Does `predict` still work? Is the answer exact?
+2. In Step 3, change `lr` to `0.1`. What happens to `w` and `b`?
+3. Name the X and the y for this problem: predicting a house's price from its size.
+
+Send me your answers or your next topic. I recommend **Python tools: NumPy, pandas, matplotlib**, because every later lesson uses them.
